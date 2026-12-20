@@ -1602,6 +1602,11 @@ public class DefaultListableBeanFactory extends AbstractAutowireCapableBeanFacto
 			index.registerSingleton(beanName, singletonObject);
 		}
 		super.addSingleton(beanName, singletonObject);
+		// An index built in the meantime may have populated this bean before its instance was stored.
+		BeanTypeIndex currentIndex = this.typeIndex;
+		if (currentIndex != null && currentIndex != index) {
+			currentIndex.registerSingleton(beanName, singletonObject);
+		}
 
 		Predicate<Object> filter = (beanType -> beanType != Object.class &&
 				((beanType instanceof Class<?> clazz && clazz.isInstance(singletonObject)) ||
