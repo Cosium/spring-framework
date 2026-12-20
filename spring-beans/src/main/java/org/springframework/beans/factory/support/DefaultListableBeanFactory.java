@@ -775,23 +775,22 @@ public class DefaultListableBeanFactory extends AbstractAutowireCapableBeanFacto
 			return null;
 		}
 		BeanTypeIndex index = this.typeIndex;
-		if (index == null) {
-			BeanTypeIndex newIndex = null;
-			// Lock for consistent snapshot of the names.
-			synchronized (this.beanDefinitionMap) {
-				index = this.typeIndex;
-				if (index == null) {
-					newIndex = new BeanTypeIndex(getBeanDefinitionNames());
-					this.typeIndex = newIndex;
-				}
-			}
-			if (newIndex != null) {
-				populateTypeIndex(newIndex);
-				newIndex.markComplete();
-				index = newIndex;
-			}
+		if (index != null) {
+			return (index.isComplete() ? index : null);
 		}
-		return index.isComplete() ? index : null;
+		BeanTypeIndex newIndex;
+		// Lock for consistent snapshot of the names.
+		synchronized (this.beanDefinitionMap) {
+			index = this.typeIndex;
+			if (index != null) {
+				return (index.isComplete() ? index : null);
+			}
+			newIndex = new BeanTypeIndex(getBeanDefinitionNames());
+			this.typeIndex = newIndex;
+		}
+		populateTypeIndex(newIndex);
+		newIndex.markComplete();
+		return newIndex;
 	}
 
 	/**
